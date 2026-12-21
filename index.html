@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru" data-c="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рельеф – концепция сайта-рейтинга подрядчиков</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== tokens: color/* базовая палитра, затем смысловые ===== */
+:root{
+  --color-green-900:#16301F;--color-green-700:#24553A;--color-green-500:#3C8A5A;--color-green-100:#E3F0E6;
+  --color-clay-500:#B9673B;--color-clay-100:#F6E6DA;--color-sand-50:#FAF7F0;--color-sand-100:#F2EDE1;--color-sand-200:#E6DFCF;
+  --color-stone-900:#1C1F1C;--color-stone-600:#555B55;--color-stone-400:#8E938C;--color-white:#FFFFFF;
+  --color-amber-500:#C98A12;--color-red-600:#C2412D;--color-violet-600:#6A4FB3;--color-violet-100:#EEEAF8;
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;--space-48:48px;--space-64:64px;
+  --radius-s:8px;--radius-m:14px;--radius-l:22px;
+  --shadow-s:0 1px 2px rgba(22,48,31,.06),0 2px 8px rgba(22,48,31,.05);--shadow-m:0 12px 32px -14px rgba(22,48,31,.28);
+  --font-display:Unbounded,system-ui,sans-serif;--font-body:Onest,system-ui,sans-serif;
+}
+/* Концепция A «Топография» */
+[data-c=a]{--bg-page:var(--color-sand-50);--bg-surface:var(--color-white);--bg-sunken:var(--color-sand-100);--text-primary:var(--color-stone-900);--text-muted:var(--color-stone-600);--border:var(--color-sand-200);--accent:var(--color-green-700);--accent-hover:var(--color-green-900);--accent-soft:var(--color-green-100);--on-accent:#fff;--hero-bg:var(--color-green-900);--hero-text:#F2EDE1;--contour:rgba(242,237,225,.13);--rating-high:var(--color-green-500);--rating-mid:var(--color-amber-500);--rating-low:var(--color-red-600);--badge-affiliation:var(--color-violet-600);--badge-affiliation-bg:var(--color-violet-100);--earth:var(--color-clay-500);--earth-soft:var(--color-clay-100)}
+/* Концепция B «Камень и мох» */
+[data-c=b]{--bg-page:#EEF0EA;--bg-surface:#FFFFFF;--bg-sunken:#E3E7DE;--text-primary:#141714;--text-muted:#535A52;--border:#D5DACF;--accent:#141714;--accent-hover:#2C322B;--accent-soft:#E2F1B9;--on-accent:#fff;--hero-bg:#E2F1B9;--hero-text:#141714;--contour:rgba(20,23,20,.12);--rating-high:#2E7D3E;--rating-mid:#B07A0C;--rating-low:#B83A28;--badge-affiliation:#6A4FB3;--badge-affiliation-bg:#EEEAF8;--earth:#7A5A3A;--earth-soft:#EFE6DA;--radius-m:6px;--radius-l:10px;--radius-s:4px}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);font-size:16px;line-height:1.5;background:var(--bg-page);color:var(--text-primary);-webkit-font-smoothing:antialiased;transition:background .3s}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+svg{display:block}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.h1{font-family:var(--font-display);font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.02em}
+.h2{font-family:var(--font-display);font-weight:600;font-size:28px;line-height:1.15;letter-spacing:-.015em}
+.h3{font-weight:700;font-size:20px;line-height:1.3}
+.small{font-size:14px;line-height:1.45}
+.caption{font-size:12px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.muted{color:var(--text-muted)}
+:focus-visible{outline:3px solid var(--rating-mid);outline-offset:2px;border-radius:4px}
+
+/* ===== concept bar (только для демо) ===== */
+.demo-bar{background:#0F1210;color:#C9CEC6;font-size:13px;position:sticky;top:0;z-index:60}
+.demo-bar .container{display:flex;align-items:center;gap:16px;height:48px;overflow-x:auto;white-space:nowrap}
+.demo-bar b{color:#fff;font-weight:600}
+.seg{display:inline-flex;background:#1E231F;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#AEB4AC;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.seg button.on{background:#fff;color:#111}
+.demo-bar .sp{flex:1}
+
+/* ===== header (component: header) ===== */
+.header{background:var(--bg-surface);border-bottom:1px solid var(--border);position:sticky;top:48px;z-index:50}
+.header .container{display:flex;align-items:center;gap:32px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:600;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:36px;height:36px}
+.logo .r{color:var(--earth)}
+.nav{display:flex;gap:24px;list-style:none}
+.nav a{text-decoration:none;color:var(--text-muted);font-weight:500;padding:8px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover,.nav a.on{color:var(--text-primary);border-color:var(--accent)}
+.region{margin-left:auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--bg-surface);cursor:pointer;font-weight:500;font-size:15px}
+.region:hover{border-color:var(--text-muted)}
+.region svg{width:18px;height:18px}
+.burger{display:none;width:44px;height:44px;border:1px solid var(--border);border-radius:var(--radius-s);background:none;place-items:center}
+
+/* ===== buttons / links ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--radius-s);border:0;background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s,transform .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn:active{transform:translateY(1px)}
+.btn.s{height:36px;padding:0 14px;font-size:14px}
+.btn.alt{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border)}
+.btn.alt:hover{border-color:var(--text-primary)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.arrow-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--accent);text-decoration:none}
+[data-c=b] .arrow-link{color:var(--text-primary);text-decoration:underline;text-underline-offset:4px}
+.arrow-link span{transition:transform .2s}
+.arrow-link:hover span{transform:translateX(4px)}
+
+/* ===== hero ===== */
+.hero{background:var(--hero-bg);color:var(--hero-text);position:relative;overflow:hidden}
+.hero .contours{position:absolute;inset:0;width:100%;height:100%;color:var(--contour)}
+.hero .container{position:relative;padding-top:64px;padding-bottom:64px;display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:end}
+.hero .caption{color:inherit;opacity:.75}
+.hero .h1{margin:16px 0 24px;font-size:52px}
+.hero .h1 em{font-style:normal;color:var(--earth-soft)}
+[data-c=b] .hero .h1 em{color:#2E7D3E}
+.search{display:flex;gap:8px;background:var(--bg-surface);border-radius:var(--radius-m);padding:6px;max-width:620px;box-shadow:var(--shadow-m)}
+.search input{flex:1;border:0;background:none;padding:0 14px;font-size:16px;min-width:0;color:var(--text-primary)}
+.search input:focus{outline:none}
+.hero-note{background:rgba(255,255,255,.07);border:1px solid var(--contour);border-radius:var(--radius-m);padding:24px}
+[data-c=b] .hero-note{background:rgba(255,255,255,.5)}
+.hero-note .big{font-family:var(--font-display);font-size:40px;font-weight:600;line-height:1}
+.hero-note ul{list-style:none;margin-top:16px;display:grid;gap:8px;font-size:14px}
+.hero-note li{display:flex;gap:8px;align-items:flex-start}
+.hero-note li svg{width:18px;height:18px;flex:none;margin-top:2px}
+
+/* ===== sections ===== */
+.sec{padding:64px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:500;font-size:15px;cursor:pointer;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--text-muted)}
+.chip.on{background:var(--text-primary);color:var(--bg-surface);border-color:var(--text-primary)}
+
+/* ===== component: company-row ===== */
+.rating{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);overflow:hidden}
+.rating-head,.company-row{display:grid;grid-template-columns:64px 1fr 170px 120px 40px;align-items:center;gap:16px;padding:0 24px}
+.rating-head{height:44px;background:var(--bg-sunken);font-size:13px;color:var(--text-muted);font-weight:600}
+.company-row{min-height:84px;border-top:1px solid var(--border);text-decoration:none;transition:background .2s}
+.company-row:hover{background:var(--bg-page)}
+.place{font-family:var(--font-display);font-weight:600;font-size:22px;color:var(--text-muted);text-align:center}
+.place.top{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:18px;margin:0 auto}
+[data-c=b] .place.top{background:var(--accent-soft);color:#141714;border-radius:6px}
+.place.none{font-family:var(--font-body);font-size:13px;font-weight:500;line-height:1.2}
+.co-name{font-weight:700;font-size:17px;line-height:1.3}
+.co-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--bg-sunken);color:var(--text-muted)}
+.badge svg{width:14px;height:14px}
+.badge.ok{background:var(--accent-soft);color:var(--color-green-700)}
+[data-c=b] .badge.ok{color:#2E5A12}
+.badge.aff{background:var(--badge-affiliation-bg);color:var(--badge-affiliation);position:relative;cursor:help}
+.tip{position:absolute;left:0;bottom:calc(100% + 8px);width:280px;background:var(--text-primary);color:var(--bg-surface);font-weight:400;font-size:13px;line-height:1.4;padding:10px 12px;border-radius:8px;opacity:0;transform:translateY(4px);pointer-events:none;transition:.2s;z-index:5;text-transform:none;letter-spacing:0}
+.badge.aff:hover .tip,.badge.aff:focus .tip{opacity:1;transform:none}
+/* component: rating-score */
+.rating-score{display:flex;align-items:center;gap:10px}
+.score{font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score.high{color:var(--rating-high)}.score.mid{color:var(--rating-mid)}.score.low{color:var(--rating-low)}
+.bar{flex:1;height:6px;border-radius:6px;background:var(--bg-sunken);overflow:hidden;min-width:40px}
+.bar i{display:block;height:100%;border-radius:6px;background:currentColor}
+.reviews{font-size:14px;color:var(--text-muted)}
+.reviews b{color:var(--text-primary);font-weight:600}
+.row-arr{color:var(--text-muted);transition:transform .2s,color .2s}
+.company-row:hover .row-arr{transform:translateX(4px);color:var(--accent)}
+.rating-foot{border-top:1px solid var(--border);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.pager{display:flex;gap:4px}
+.pager a{min-width:40px;height:40px;display:grid;place-items:center;border-radius:var(--radius-s);text-decoration:none;font-weight:600}
+.pager a.on{background:var(--text-primary);color:var(--bg-surface)}
+.pager a:not(.on):hover{background:var(--bg-sunken)}
+
+/* sort switch */
+.sort{display:inline-flex;background:var(--bg-sunken);border-radius:var(--radius-s);padding:4px}
+.sort a{padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px;color:var(--text-muted)}
+.sort a.on{background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-s)}
+
+/* ===== groups (component: group-card) ===== */
+.groups{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.group-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:24px;display:flex;flex-direction:column;gap:16px;transition:box-shadow .25s,border-color .25s,transform .25s}
+.group-card:hover{box-shadow:var(--shadow-m);border-color:transparent;transform:translateY(-2px)}
+.group-card .gi{width:48px;height:48px;border-radius:var(--radius-m);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+[data-c=b] .group-card .gi{color:#141714}
+.group-card .gi svg{width:24px;height:24px}
+.group-card ul{list-style:none;display:grid;gap:8px;font-size:15px}
+.group-card ul a{text-decoration:none;display:flex;align-items:center;gap:8px}
+.group-card ul a:hover{color:var(--accent);text-decoration:underline}
+.group-card ul svg{width:18px;height:18px;color:var(--text-muted);flex:none}
+
+/* reviews */
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rev{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:24px;display:flex;flex-direction:column;gap:12px}
+.stars{display:flex;gap:2px;color:var(--rating-mid)}
+.stars svg{width:18px;height:18px}
+.stars .off{color:var(--border)}
+.rev p{font-size:15px}
+.rev .who{display:flex;justify-content:space-between;font-size:14px;color:var(--text-muted);margin-top:auto}
+
+/* how */
+.how{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:48px}
+.crit{list-style:none;display:grid;gap:12px}
+.crit li{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:16px;border-radius:var(--radius-m);background:var(--bg-page)}
+.crit .n{font-family:var(--font-display);font-weight:600;color:var(--earth)}
+.crit small{display:block;color:var(--text-muted);font-size:14px}
+
+/* ===== company page ===== */
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--text-muted);padding:24px 0 16px;list-style:none}
+.crumbs a{color:var(--text-muted)}
+.crumbs li+li::before{content:"/";margin-right:8px;color:var(--border)}
+.co-top{display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start}
+.co-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:32px}
+.co-id{display:flex;gap:20px;align-items:center}
+.co-logo{width:80px;height:80px;border-radius:var(--radius-m);border:1px solid var(--border);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:22px;color:var(--earth);background:var(--earth-soft);flex:none}
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.pl{border:1px solid var(--border);border-radius:var(--radius-m);padding:16px;text-decoration:none;transition:border-color .2s}
+.pl:hover{border-color:var(--accent)}
+.pl b{font-family:var(--font-display);font-size:28px;font-weight:600;display:block;line-height:1.1}
+.pl span{font-size:14px;color:var(--text-muted)}
+.score-card{background:var(--hero-bg);color:var(--hero-text);border-radius:var(--radius-l);padding:32px;position:sticky;top:140px;overflow:hidden}
+.score-card .contours{position:absolute;inset:0;color:var(--contour)}
+.score-card>*{position:relative}
+.score-card .big{font-family:var(--font-display);font-size:72px;font-weight:600;line-height:1;letter-spacing:-.03em;margin:8px 0}
+.sub-scores{display:grid;gap:12px;margin:24px 0}
+.sub-scores div{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.sub-scores .bar{grid-column:span 2;background:rgba(255,255,255,.14)}
+[data-c=b] .sub-scores .bar{background:rgba(0,0,0,.1)}
+.sub-scores .bar i{background:currentColor}
+.score-card .btn{width:100%;background:var(--bg-surface);color:var(--text-primary)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{position:sticky;top:120px;background:var(--bg-sunken);text-align:left;font-size:13px;color:var(--text-muted);font-weight:600;padding:12px 16px}
+.tbl td{padding:14px 16px;border-top:1px solid var(--border)}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.tbl tr:hover td{background:var(--bg-page)}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:12px 24px;font-size:15px}
+.kv dt{color:var(--text-muted)}
+.geo{display:flex;flex-wrap:wrap;gap:8px}
+details.faq{border-top:1px solid var(--border);padding:20px 0}
+details.faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details.faq summary::after{content:"+";font-family:var(--font-display);color:var(--accent);transition:transform .2s}
+details.faq[open] summary::after{transform:rotate(45deg)}
+details.faq p{margin-top:12px;color:var(--text-muted);max-width:720px}
+
+/* ===== design system page ===== */
+.ds-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ds-box{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:32px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.sw div{border-radius:var(--radius-s);height:72px;padding:8px;font-size:11px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(0,0,0,.06);font-family:ui-monospace,monospace}
+.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.icons div{border:1px solid var(--border);border-radius:var(--radius-m);padding:16px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;text-align:center;line-height:1.25;color:var(--text-muted);transition:border-color .2s,color .2s}
+.icons div:hover{border-color:var(--accent);color:var(--text-primary)}
+.icons svg{width:32px;height:32px;color:var(--text-primary)}
+.og{aspect-ratio:1200/630;border-radius:var(--radius-m);overflow:hidden;background:var(--hero-bg);color:var(--hero-text);position:relative;padding:6%;display:flex;flex-direction:column;justify-content:space-between}
+.og .contours{position:absolute;inset:0;color:var(--contour)}
+.og>*{position:relative}
+.types{display:grid;gap:14px;margin-top:16px}
+.types div{display:grid;grid-template-columns:140px 1fr;align-items:baseline;gap:16px;border-top:1px solid var(--border);padding-top:12px}
+.types code{font-size:12px;color:var(--text-muted)}
+
+/* views */
+.view{display:none}.view.on{display:block;animation:vin .4s ease}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+.footer{background:var(--text-primary);color:var(--bg-page);margin-top:64px;padding:48px 0 32px}
+[data-c=b] .footer{background:#141714}
+.footer .container{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:32px}
+.footer a{color:inherit;opacity:.75;text-decoration:none}.footer a:hover{opacity:1}
+.footer ul{list-style:none;display:grid;gap:8px;font-size:15px}
+.footer p{opacity:.7;font-size:14px;max-width:380px;margin-top:12px}
+
+/* ===== mobile 375 ===== */
+@media (max-width:760px){
+  .h1,.hero .h1{font-size:25px;overflow-wrap:break-word;hyphens:auto}
+  .co-top{grid-template-columns:minmax(0,1fr)!important}
+  .h2{font-size:22px}
+  .header .container{height:60px;gap:12px}
+  .nav,.region span{display:none}
+  .region{padding:0 10px}
+  .burger{display:grid}
+  .hero .container{grid-template-columns:minmax(0,1fr);padding-top:40px;padding-bottom:40px;gap:24px}
+  .search{flex-direction:column}
+  .search input{height:48px}
+  .rating-head{display:none}
+  .company-row{grid-template-columns:44px 1fr 24px;grid-template-areas:"p n a" "p s a";gap:4px 12px;padding:16px;min-height:0}
+  .company-row .place{grid-area:p;font-size:18px}.company-row .place.top{width:36px;height:36px;font-size:15px}
+  .company-row>div:nth-child(2){grid-area:n}
+  .company-row .rating-score{grid-area:s;margin-top:6px}
+  .company-row .reviews{display:none}
+  .company-row .row-arr{grid-area:a}
+  .groups{grid-template-columns:1fr;gap:12px}
+  .revs{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr;padding:24px;gap:24px}
+  .co-top{grid-template-columns:1fr}
+  .score-card{position:static}
+  .places{grid-template-columns:1fr 1fr}
+  .co-card{padding:20px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv dd{margin-bottom:12px}
+  .tbl-wrap{overflow-x:auto}
+  .ds-grid{grid-template-columns:minmax(0,1fr)}
+  .ds-box{padding:20px;min-width:0}
+  .co-top>*,.co-top>div>*{min-width:0}
+  .ds-box>div[style*='1fr 1fr']{grid-template-columns:1fr!important}
+  .ds-box .logo{font-size:18px!important}
+  .tbl th{position:static}
+  .pl b{font-size:20px}
+  .places{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pl{padding:12px}
+  .icons{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sw{grid-template-columns:repeat(2,1fr)}
+  .footer .container{grid-template-columns:1fr}
+  .sec{padding:40px 0}
+  .demo-bar .hide-m{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- топографические горизонтали -->
+  <symbol id="contours" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M820 250c0-80 70-140 160-140s170 60 170 140-80 150-170 150-160-70-160-150z"/>
+    <path d="M770 250c0-110 95-190 210-190s220 80 220 190-100 200-220 200-210-90-210-200z"/>
+    <path d="M715 255c0-140 120-245 265-245S1250 110 1250 250s-125 260-270 260-265-115-265-255z"/>
+    <path d="M660 260c0-170 145-300 320-300s330 130 330 300"/>
+    <path d="M880 250c0-50 45-85 100-85s105 35 105 85-50 90-105 90-100-40-100-90z"/>
+    <path d="M935 252c0-25 20-42 45-42s50 17 50 42-25 45-50 45-45-20-45-45z"/>
+    <path d="M-40 420c160-40 240-140 420-120s260 140 420 100"/>
+    <path d="M-40 470c160-40 260-120 440-100s280 140 440 110"/>
+    <path d="M-40 370c150-40 230-150 400-140s240 130 380 90"/>
+    <path d="M-40 320c140-40 220-150 380-150s220 110 340 80"/>
+  </g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <!-- 15 иконок направлений: сетка 24, линия 1.5 -->
+  <symbol id="d1" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20v-6l5-4 5 4v6M10 20v-4h0M17 20v-5a2 2 0 1 1 4 0v5"/><path d="M8 7c0-2 1.5-3 3-3"/></g></symbol>
+  <symbol id="d2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2-7 6-11 16-16-1 9-6 14-13 14"/><path d="M4 20l8-8"/></g></symbol>
+  <symbol id="d3" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6M5 19l4-4"/></g></symbol>
+  <symbol id="d4" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20c0-4 1-7 1-7M9 20c0-5-1-9-1-9M12 20c0-6 1-11 1-11M15 20c0-4-1-8-1-8M18 20c0-3 1-6 1-6"/></g></symbol>
+  <symbol id="d5" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20v-8h6v8M12 14l4-4M14 8l4 4M15 5l4 4-2 2-4-4z"/></g></symbol>
+  <symbol id="d6" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-4 11M7 14h8l2 7H5z"/><path d="M8 17.5h7"/></g></symbol>
+  <symbol id="d7" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-3 6-3 9 0s6 3 9 0M3 12h18"/><path d="M7 12V8M17 12V8M7 8h10"/></g></symbol>
+  <symbol id="d8" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="3" width="8" height="5" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="11" height="5" rx="1"/><rect x="3" y="17" width="11" height="4" rx="1"/><rect x="16" y="17" width="5" height="4" rx="1"/></g></symbol>
+  <symbol id="d9" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l1.5-5h11L19 14v4H5z"/><circle cx="8" cy="15.5" r="1"/><circle cx="16" cy="15.5" r="1"/><path d="M6 18v2M18 18v2M3 22h18"/></g></symbol>
+  <symbol id="d10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v14h14"/><path d="M6 17l-3 4h18"/><path d="M10 7h6v6"/></g></symbol>
+  <symbol id="d11" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 10c2 0 2 1 4 1s2-1 4-1 2 1 4 1 2-1 4-1h2"/><rect x="5" y="15" width="14" height="5" rx="2.5"/><path d="M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></g></symbol>
+  <symbol id="d12" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c0 2-2 3-2 5a2 2 0 0 0 4 0c0-2-2-3-2-5zM3 14h18v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M8 14v7M16 14v7"/></g></symbol>
+  <symbol id="d13" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M9 21h6M12 14a3 3 0 0 0 3-3V9H9v2a3 3 0 0 0 3 3z"/><path d="M12 9V6M5 7c2-2 4-3 7-3s5 1 7 3M7.5 10A6 6 0 0 1 9 8M16.5 10A6 6 0 0 0 15 8"/></g></symbol>
+  <symbol id="d14" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M8 21h8M9 8h6l-1 4h-4z"/><path d="M12 3v2M5 6l1.5 1.5M19 6l-1.5 1.5M3 11h2M19 11h2"/></g></symbol>
+  <symbol id="d15" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6M9 21h6M12 15c-4 0-6-2.5-6-5.5S8.5 3 12 3s6 3.5 6 6.5S16 15 12 15z"/><path d="M12 15v-4l-2-2M12 11l2-2"/></g></symbol>
+  <!-- логотип: участок (рамка) + горизонтали + флажок места -->
+  <symbol id="logo-mark" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linecap="round"><path d="M8 29c4-4 8-5 12-3s8 1 12-3" opacity=".55"/><path d="M8 23c4-4 8-5 12-3s8 1 12-3" opacity=".8"/></g><path d="M20 21V8l8 3.5-8 3.5" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="demo-bar"><div class="container">
+  <b>Рельеф · концепция</b>
+  <div class="seg" id="concept" role="tablist" aria-label="Концепция"><button class="on" data-c="a">A · Топография</button><button data-c="b">B · Камень и мох</button></div>
+  <div class="seg" id="views"><button class="on" data-v="home">Главная</button><button data-v="rating">Рейтинг «Газон»</button><button data-v="company">Карточка компании</button><button data-v="ds">Дизайн-система</button></div>
+  <span class="sp"></span><span class="hide-m">Демо-данные · ширина 1440 / 375</span>
+</div></div>
+
+<header class="header"><div class="container">
+  <a href="#" class="logo" data-go="home"><svg><use href="#logo-mark"/></svg>Рель<span class="r">еф</span></a>
+  <ul class="nav"><li><a href="#" data-go="rating" class="on">Рейтинги</a></li><li><a href="#" data-go="company">Компании</a></li><li><a href="#">Цены</a></li><li><a href="#">Для компаний</a></li><li><a href="#">О рейтинге</a></li></ul>
+  <button class="region" aria-label="Регион: Москва и область"><svg><use href="#i-pin"/></svg><span>Москва и область</span><svg><use href="#i-down"/></svg></button>
+  <button class="burger" aria-label="Меню"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+</div></header>
+
+<main>
+<!-- ===================== ГЛАВНАЯ ===================== -->
+<div class="view on" id="v-home">
+  <section class="hero">
+    <svg class="contours"><use href="#contours"/></svg>
+    <div class="container">
+      <div>
+        <span class="caption">Независимый рейтинг · Москва и МО · 2026</span>
+        <h1 class="h1">Рейтинг компаний по&nbsp;благоустройству участка, где места <em>не&nbsp;продаются</em></h1>
+        <form class="search" role="search" onsubmit="return false"><input placeholder="Название компании или ИНН" aria-label="Название компании или ИНН"><button class="btn">Найти</button></form>
+      </div>
+      <div class="hero-note">
+        <span class="caption">Из чего складывается оценка</span>
+        <div class="big" style="margin-top:12px">0–5</div>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>Проверка редакции по открытым источникам</li>
+          <li><svg><use href="#i-check"/></svg>Отзывы заказчиков, подтвердивших почту</li>
+          <li><svg><use href="#i-check"/></svg>Деньги и реклама не влияют на места</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec"><div class="container">
+    <div class="sec-head"><div><span class="caption">Общий рейтинг</span><h2 class="h2" style="margin-top:8px">Лучшие подрядчики благоустройства</h2></div>
+      <nav class="sort" aria-label="Сортировка"><a href="#" class="on">По месту</a><a href="#">По оценке</a><a href="#">По отзывам</a></nav></div>
+    <div class="rating" id="ratingHome"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="sec-head"><div><span class="caption">5 групп работ</span><h2 class="h2" style="margin-top:8px">Рейтинги по видам работ</h2></div><a class="arrow-link" href="#">Все рейтинги <span>→</span></a></div>
+    <div class="groups" id="groups"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="sec-head"><div><span class="caption">Новые отзывы</span><h2 class="h2" style="margin-top:8px">Что пишут заказчики</h2></div><a class="arrow-link" href="#">Все отзывы <span>→</span></a></div>
+    <div class="revs" id="revs"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="container">
+    <div class="how">
+      <div><span class="caption">Как устроен рейтинг</span><h2 class="h2" style="margin:8px 0 16px">Оценка от 0 до 5 – из проверки редакции и отзывов</h2><p class="muted">Чем больше отзывов, тем больше их доля в оценке. Деньги и реклама не влияют на места.</p><p style="margin-top:24px"><a class="arrow-link" href="#">Подробнее о рейтинге <span>→</span></a></p></div>
+      <ol class="crit">
+        <li><span class="n">01</span><div><b>Лет на рынке</b><small>Источник: дата регистрации домена сайта (whois)</small></div></li>
+        <li><span class="n">02</span><div><b>Раздел с работами направления</b><small>Источник: сайт компании</small></div></li>
+        <li><span class="n">03</span><div><b>Опубликованные цены за единицу</b><small>Источник: сайт компании</small></div></li>
+        <li><span class="n">04</span><div><b>Договор и гарантия</b><small>Источник: сайт или документы компании</small></div></li>
+      </ol>
+    </div>
+  </div></section>
+</div>
+
+<!-- ===================== РЕЙТИНГ НАПРАВЛЕНИЯ ===================== -->
+<div class="view" id="v-rating"><div class="container">
+  <ol class="crumbs"><li><a href="#">Главная</a></li><li><a href="#">Москва и область</a></li><li>Газон</li></ol>
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px"><span class="gi" style="width:56px;height:56px;border-radius:var(--radius-m);background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)"><svg width="28" height="28"><use href="#d4"/></svg></span><h1 class="h1" style="font-size:40px">Рейтинг компаний по укладке газона</h1></div>
+  <div class="how" style="grid-template-columns:1fr 1fr 1fr;padding:24px;gap:24px;margin:24px 0">
+    <div><span class="caption">Коротко</span><p style="margin-top:8px"><b>28 компаний</b> в рейтинге, средняя оценка <b>3,84</b></p></div>
+    <div><span class="caption">Цены</span><p style="margin-top:8px">Рулонный газон под ключ – <b>от 390 до 850 ₽/м²</b></p></div>
+    <div><span class="caption">Обновлено</span><p style="margin-top:8px">18 декабря 2026</p></div>
+  </div>
+  <div class="sec-head"><div class="chips" id="cities"></div><nav class="sort"><a href="#" class="on">По месту</a><a href="#">По оценке</a><a href="#">По отзывам</a></nav></div>
+  <div class="rating" id="ratingFull"></div>
+  <section class="sec"><h2 class="h2" style="margin-bottom:16px">Вопросы</h2>
+    <details class="faq" open><summary>Сколько стоит укладка рулонного газона?</summary><p>По опубликованным ценам компаний рейтинга – от 390 до 850 ₽ за м² под ключ. Цена зависит от подготовки основания и площади.</p></details>
+    <details class="faq"><summary>Как компании попадают в рейтинг?</summary><p>Редакция проверяет компанию по открытым источникам, затем учитываются отзывы заказчиков, подтвердивших почту.</p></details>
+    <details class="faq"><summary>Можно ли купить место?</summary><p>Нет. Деньги и реклама не влияют на места.</p></details>
+  </section>
+</div></div>
+
+<!-- ===================== КАРТОЧКА КОМПАНИИ ===================== -->
+<div class="view" id="v-company"><div class="container">
+  <ol class="crumbs"><li><a href="#">Главная</a></li><li><a href="#">Компании</a></li><li>Северный склон</li></ol>
+  <div class="co-top">
+    <div style="display:grid;gap:16px">
+      <div class="co-card">
+        <div class="co-id"><div class="co-logo">СС</div><div><h1 class="h1" style="font-size:36px">Северный склон</h1><div class="co-meta"><span class="badge ok"><svg><use href="#i-check"/></svg>Проверена редакцией</span><span class="badge">На рынке 11 лет</span><span class="badge">Договор и гарантия</span>
+          <span class="badge aff" tabindex="0">Аффилирована с «Сад-Партнёр»<span class="tip">Аффилирована с ООО «Сад-Партнёр» (по данным юридических лиц)</span></span></div></div></div>
+        <div class="places">
+          <a class="pl" href="#"><b>1 место</b><span>Газон</span></a>
+          <a class="pl" href="#"><b>3 место</b><span>Мощение и дорожки</span></a>
+          <a class="pl" href="#"><b>7 место</b><span>Дренаж</span></a>
+        </div>
+      </div>
+      <div class="co-card"><h2 class="h2" style="font-size:22px;margin-bottom:16px">Цены</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Работа</th><th>Ед.</th><th style="text-align:right">Цена</th></tr></thead><tbody>
+        <tr><td>Укладка рулонного газона под ключ</td><td>м²</td><td class="num">от 450 ₽</td></tr>
+        <tr><td>Посевной газон</td><td>м²</td><td class="num">от 280 ₽</td></tr>
+        <tr><td>Мощение тротуарной плиткой</td><td>м²</td><td class="num">от 1 900 ₽</td></tr>
+        <tr><td>Линейный дренаж</td><td>пог. м</td><td class="num">от 1 650 ₽</td></tr>
+        </tbody></table></div><p class="small muted" style="margin-top:12px">Цены с сайта компании, проверены 12.12.2026</p></div>
+      <div class="co-card"><h2 class="h2" style="font-size:22px;margin-bottom:16px">География</h2><div class="geo"><a class="chip" href="#">Истра</a><a class="chip" href="#">Красногорск</a><a class="chip" href="#">Одинцово</a><a class="chip" href="#">Дмитров</a><a class="chip" href="#">Москва</a><a class="chip" href="#">+ 6 городов</a></div></div>
+      <div class="co-card"><h2 class="h2" style="font-size:22px;margin-bottom:16px">Реквизиты</h2><dl class="kv"><dt>Юр. лицо</dt><dd>ООО «Северный склон»</dd><dt>ИНН</dt><dd>0000000000</dd><dt>Сайт</dt><dd><a href="#">severnyj-sklon.demo</a></dd><dt>Дата регистрации домена</dt><dd>2015</dd></dl></div>
+      <div class="co-card"><div class="sec-head" style="margin-bottom:8px"><h2 class="h2" style="font-size:22px">Отзывы · 18</h2><a class="btn s alt" href="#">Оставить отзыв</a></div><div id="coRevs" style="display:grid;gap:12px"></div></div>
+    </div>
+    <aside class="score-card"><svg class="contours"><use href="#contours"/></svg>
+      <span class="caption" style="color:inherit;opacity:.75">Оценка рейтинга</span>
+      <div class="big">4,96</div>
+      <div class="stars" style="color:inherit"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+      <div class="sub-scores">
+        <div><span>Качество работ</span><b>4,9</b><span class="bar"><i style="width:98%"></i></span></div>
+        <div><span>Соблюдение сроков</span><b>5,0</b><span class="bar"><i style="width:100%"></i></span></div>
+        <div><span>Соответствие цене</span><b>4,9</b><span class="bar"><i style="width:98%"></i></span></div>
+        <div><span>Общение</span><b>5,0</b><span class="bar"><i style="width:100%"></i></span></div>
+      </div>
+      <a class="btn" href="#">Оставить отзыв</a>
+    </aside>
+  </div>
+</div></div>
+
+<!-- ===================== ДИЗАЙН-СИСТЕМА ===================== -->
+<div class="view" id="v-ds"><div class="container" style="padding-top:32px">
+  <span class="caption">Переменные · стили · брендинг</span><h1 class="h1" style="margin:8px 0 24px">Дизайн-система Рельефа</h1>
+  <div class="ds-grid">
+    <div class="ds-box"><h2 class="h3">Логотип</h2><p class="small muted">Участок в рамке, горизонтали рельефа и флажок места в рейтинге</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+        <div style="border:1px solid var(--border);border-radius:var(--radius-m);padding:32px;display:grid;place-items:center"><span class="logo" style="font-size:22px"><svg style="width:48px;height:48px"><use href="#logo-mark"/></svg>Рель<span class="r">еф</span></span></div>
+        <div style="background:var(--hero-bg);color:var(--hero-text);border-radius:var(--radius-m);padding:32px;display:grid;place-items:center"><span class="logo" style="font-size:22px"><svg style="width:48px;height:48px"><use href="#logo-mark"/></svg>Рель<span>еф</span></span></div>
+      </div>
+      <div style="display:flex;gap:24px;align-items:end;margin-top:16px"><div><img src="favicon.svg" width="32" height="32" alt=""><small class="muted">32</small></div><div><img src="favicon.svg" width="72" height="72" alt="" style="border-radius:16px"><small class="muted">180 (apple-touch)</small></div></div>
+    </div>
+    <div class="ds-box"><h2 class="h3">Превью ссылки · 1200×630</h2>
+      <div class="og" style="margin-top:16px"><svg class="contours"><use href="#contours"/></svg>
+        <span class="logo" style="font-size:16px"><svg style="width:30px;height:30px"><use href="#logo-mark"/></svg>Рельеф</span>
+        <div><div style="font-family:var(--font-display);font-size:clamp(16px,1.7vw,24px);font-weight:600;line-height:1.1">Рейтинг подрядчиков благоустройства участка</div><div style="opacity:.75;margin-top:8px;font-size:14px">Москва и МО · места не продаются</div></div>
+      </div>
+    </div>
+    <div class="ds-box"><h2 class="h3">Цвета · смысловые переменные</h2><div class="sw" id="sw"></div></div>
+    <div class="ds-box"><h2 class="h3">Типографика · 2 семейства (OFL)</h2>
+      <div class="types">
+        <div><code>heading/h1</code><span class="h1" style="font-size:36px">Газон 4,96</span></div>
+        <div><code>heading/h2</code><span class="h2">Рейтинг по видам работ</span></div>
+        <div><code>body/regular</code><span>Onest 16/24 – основной текст</span></div>
+        <div><code>body/small</code><span class="small">Onest 14/20 – подписи и мета</span></div>
+        <div><code>caption</code><span class="caption">Unbounded для цифр · Onest для текста</span></div>
+      </div></div>
+  </div>
+  <div class="ds-box" style="margin-top:16px"><h2 class="h3">15 иконок направлений · сетка 24 px, линия 1,5</h2><div class="icons" id="icons"></div></div>
+  <div class="ds-box" style="margin-top:16px"><h2 class="h3">Компоненты · строка рейтинга, крайние случаи</h2><p class="small muted">Длинное название, 0 отзывов, без места, аффилированность</p><div class="rating" id="edge" style="margin-top:16px"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center"><button class="btn">Кнопка</button><button class="btn alt">Вторичная</button><button class="btn s">size=s</button><button class="btn" disabled>disabled</button><a class="arrow-link" href="#">Все компании <span>→</span></a></div></div>
+</div></div>
+</main>
+
+<footer class="footer"><div class="container">
+  <div><span class="logo" style="font-size:18px"><svg><use href="#logo-mark"/></svg>Рельеф</span><p>Рельеф – рейтинг подрядчиков благоустройства участков в Москве и Московской области. Деньги и реклама не влияют на места.</p></div>
+  <ul><li><a href="#">О рейтинге</a></li><li><a href="#">Правила отзывов</a></li><li><a href="#">Для компаний</a></li></ul>
+  <ul><li><a href="#">Персональные данные</a></li><li><a href="#">Контакты</a></li><li style="opacity:.5;font-size:13px">Концепция редизайна, демо-данные</li></ul>
+</div></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const GROUPS=[
+ ['Ландшафт и благоустройство','d1',[['Благоустройство участка','d1'],['Ландшафтный дизайн','d2'],['Ландшафтные дизайнеры','d3'],['Газон','d4']]],
+ ['Подготовка участка','d5',[['Демонтаж и снос','d5'],['Уборка и расчистка участка','d6'],['Выравнивание участка','d7']]],
+ ['Покрытия','d8',[['Мощение и дорожки','d8'],['Парковка на участке','d9'],['Отмостка','d10']]],
+ ['Инженерия','d11',[['Дренаж','d11'],['Ливневая канализация','d12'],['Автополив','d13']]],
+ ['Свет и сад','d14',[['Освещение участка','d14'],['Посадка деревьев','d15']]]
+];
+// демо-данные
+const CO=[['Северный склон',4.96,18,1,'Истра',0],['Зелёный квартал',4.81,42,2,'Красногорск',0],['Ландшафт Про',4.74,9,3,'Одинцово',1],['СадСтрой',4.52,27,4,'Москва',0],['Терра Групп',4.31,6,5,'Дмитров',0],['Дача-Сервис',3.98,14,6,'Химки',0],['ГеоПлан',3.62,3,7,'Истра',0],['Мох и Камень',2.94,5,8,'Пушкино',0]];
+const cls=v=>v>=4.5?'high':v>=3.5?'mid':'low';
+const fmt=v=>v.toFixed(2).replace('.',',');
+const plural=(n,a)=>a[(n%10==1&&n%100!=11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
+const row=([n,s,r,p,city,aff])=>`<a class="company-row" href="#" data-go="company">
+ <span class="place ${p&&p<=3?'top':''} ${p?'':'none'}">${p||'Без места'}</span>
+ <div><div class="co-name">${n}</div><div class="co-meta"><span class="badge"><svg><use href="#i-pin"/></svg>${city}</span>${aff?'<span class="badge aff" tabindex="0">Аффилирована<span class="tip">Аффилирована с ООО «Северный склон» (по данным юридических лиц)</span></span>':''}</div></div>
+ <div class="rating-score ${cls(s)}" style="color:var(--rating-${cls(s)})"><span class="score ${cls(s)}">${r||s?fmt(s):'–'}</span><span class="bar"><i style="width:${s/5*100}%"></i></span></div>
+ <span class="reviews"><b>${r}</b> ${plural(r,['отзыв','отзыва','отзывов'])}</span>
+ <svg class="row-arr" width="22" height="22"><use href="#i-chev"/></svg></a>`;
+const head=`<div class="rating-head"><span style="text-align:center">Место</span><span>Компания</span><span>Оценка</span><span>Отзывы</span><span></span></div>`;
+$('#ratingHome').innerHTML=head+CO.slice(0,5).map(row).join('')+`<div class="rating-foot"><span class="muted small">Показаны 5 из 63 компаний</span><a class="arrow-link" href="#" data-go="rating">Все компании <span>→</span></a></div>`;
+$('#ratingFull').innerHTML=head+CO.map(row).join('')+`<div class="rating-foot"><span class="muted small">1–8 из 28</span><nav class="pager"><a class="on" href="#">1</a><a href="#">2</a><a href="#">3</a><a href="#">4</a><a href="#">→</a></nav></div>`;
+$('#edge').innerHTML=head+[['Общество с ограниченной ответственностью «Ландшафтно-строительная компания Зелёная долина Подмосковья»',4.12,1,12,'Наро-Фоминск',1],['Новая компания',0,0,0,'Истра',0]].map(row).join('');
+$('#groups').innerHTML=GROUPS.map(([t,i,l])=>`<div class="group-card"><span class="gi"><svg><use href="#${i}"/></svg></span><h3 class="h3" style="font-size:17px">${t}</h3><ul>${l.map(([x,ic])=>`<li><a href="#" data-go="rating"><svg><use href="#${ic}"/></svg>${x}</a></li>`).join('')}</ul></div>`).join('');
+$('#icons').innerHTML=GROUPS.flatMap(g=>g[2]).map(([x,ic])=>`<div><svg><use href="#${ic}"/></svg>${x}</div>`).join('');
+$('#cities').innerHTML=['Все города','Истра','Красногорск','Одинцово','Дмитров','Химки','Пушкино'].map((c,i)=>`<a class="chip ${i?'':'on'}" href="#">${c}</a>`).join('');
+const st=n=>`<div class="stars">${[1,2,3,4,5].map(k=>`<svg class="${k>n?'off':''}"><use href="#i-star"/></svg>`).join('')}</div>`;
+const REV=[['Северный склон',5,'Уложили газон и дорожки за 6 дней, как обещали. Перед сдачей прошлись с нами по каждому участку.','Ирина, Истра','14 дек'],['Зелёный квартал',4,'Дренаж сделали хорошо, вода больше не стоит. Смету один раз пересчитывали, но всё объяснили.','Алексей, Красногорск','11 дек'],['Терра Групп',3,'Работа нормальная, но сроки сдвинули на неделю. Связь – только по телефону.','Мария, Дмитров','9 дек']];
+$('#revs').innerHTML=REV.map(([c,s,t,w,d])=>`<article class="rev"><div style="display:flex;justify-content:space-between;align-items:center"><b>${c}</b>${st(s)}</div><p>${t}</p><div class="who"><span>${w}</span><span>${d}</span></div></article>`).join('');
+$('#coRevs').innerHTML=REV.slice(0,2).map(([c,s,t,w,d])=>`<article class="rev" style="background:var(--bg-page)">${st(s)}<p>${t}</p><div class="who"><span>${w}</span><span>${d}</span></div></article>`).join('');
+const SW=['bg/page','bg/surface','text/primary','text/muted','border','accent','rating/high','rating/mid','rating/low','badge/affiliation','earth','accent-soft'];
+const paintSw=()=>{const cs=getComputedStyle(document.documentElement);$('#sw').innerHTML=SW.map(k=>{const v=cs.getPropertyValue('--'+k.replace('/','-')).trim();const dark=['text/primary','text/muted','accent','rating/high','rating/mid','rating/low','badge/affiliation','earth'].includes(k)&&!(k==='accent'&&document.documentElement.dataset.c==='b'&&0);return `<div style="background:var(--${k.replace('/','-')});color:${dark?'#fff':'#222'}">${k}</div>`}).join('')};paintSw();
+// навигация концепций/экранов
+const go=v=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo({top:0});history.replaceState(null,'','#'+v)};
+$('#views').onclick=e=>{const b=e.target.closest('button');b&&go(b.dataset.v)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go)}else if(e.target.closest('a[href="#"]'))e.preventDefault()});
+$('#concept').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.documentElement.dataset.c=b.dataset.c;$$('#concept button').forEach(x=>x.classList.toggle('on',x===b));paintSw()};
+const h=location.hash.slice(1);if(['home','rating','company','ds'].includes(h))go(h);
+</script>
+</body>
+</html>
